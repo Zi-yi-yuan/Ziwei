@@ -10,6 +10,7 @@
   --paper:#EDF0F3; --cell:#F8FAFB; --ink:#1B2540; --muted:#5E6A82; --line:#B9C2D0;
   --accent:#8F5A00; --accent-bg:#F6E7C4;
   --lu:#1E7A46; --quan:#7A3FA0; --ke:#1F5FB0; --ji:#B8312F;
+  --sel:#F6C9D0; --sel-line:#B03A52; --tri:#C3E6D9; --tri-line:#2E8B6E;
   --serif:"Noto Serif TC","Songti TC","PMingLiU","Source Han Serif TC",serif;
   --sans:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif;
   box-sizing:border-box;
@@ -22,6 +23,7 @@
     --paper:#0F1424; --cell:#161D33; --ink:#E4E8F2; --muted:#93A0BA; --line:#2E3956;
     --accent:#E0B04A; --accent-bg:#3A2F12;
     --lu:#5CC98A; --quan:#C08BE6; --ke:#6FA8F5; --ji:#F0716C;
+  --sel:#5C2632; --sel-line:#E58A9C; --tri:#17443A; --tri-line:#4FB596;
   }
 }
 :root[data-theme="dark"]{
@@ -29,6 +31,7 @@
   --paper:#0F1424; --cell:#161D33; --ink:#E4E8F2; --muted:#93A0BA; --line:#2E3956;
   --accent:#E0B04A; --accent-bg:#3A2F12;
   --lu:#5CC98A; --quan:#C08BE6; --ke:#6FA8F5; --ji:#F0716C;
+  --sel:#5C2632; --sel-line:#E58A9C; --tri:#17443A; --tri-line:#4FB596;
 }
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -69,7 +72,8 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:14px;padding:6px 0}
 .chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(118px,auto);border:1.5px solid var(--ink);background:var(--line);gap:1px}
 .pal{position:relative;background:var(--cell);border:0;margin:0;padding:4px 4px 3px;text-align:left;display:flex;flex-direction:column;min-width:0;border-radius:0}
 .pal.ming{background:var(--accent-bg)}
-.pal.focus{box-shadow:inset 0 0 0 2px var(--ink);z-index:1}
+.pal.tri{background:var(--tri);box-shadow:inset 0 0 0 1.5px var(--tri-line)}
+.pal.focus{background:var(--sel);box-shadow:inset 0 0 0 2.5px var(--sel-line);z-index:1}
 .pal .fly{position:absolute;top:2px;right:2px;display:flex;gap:1px}
 .maj{font-family:var(--serif);font-weight:700;font-size:14.5px;line-height:1.35;white-space:nowrap}
 .maj i,.min i{font-style:normal;font-family:var(--sans);font-weight:400;font-size:9.5px;color:var(--muted);margin-left:1px}
@@ -240,7 +244,7 @@ table.sihua select{width:100%;background:var(--paper);border:1px solid var(--lin
         <li>來因宮取宮干與生年天干相同的那一宮，只在寅到亥十宮裡找，子、丑兩宮不算。</li>
         <li>小星曜與長生、博士、將前、歲前十二神都照函式庫的安星法，可在命盤下方開關。</li>
         <li>中宮的大字干支跟著選的那一層變：本命與大限顯示生辰四柱，小限與流年只顯示年柱，流月加月柱，流日加日柱，流時四柱全顯示；換日期或時辰會跟著更新。</li>
-        <li>點命盤上任一宮，會列出該宮本命宮干飛出的四化與化忌所沖的宮位；再點一次取消。</li>
+        <li>點命盤上任一宮，會列出該宮本命宮干飛出的四化與化忌所沖的宮位；再點一次取消。點選的宮是紅底，它的三方四正（對宮與兩個三合宮）是綠底，存成圖片時也會一併標出。</li>
         <li>「存成圖片」會把目前的盤面、各層干支與四化落宮畫成一張白底的圖，比例接近 A4 直式，可以直接拿去列印。圖上的宮名、空心四化與飛化，都照按下當時選的那一層和那一宮。</li>
         <li>生辰與設定只存在這台裝置的瀏覽器裡。</li>
       </ul>
@@ -389,7 +393,7 @@ var ZWShot = (function(){
   var W = 2000, M = 60, CW = 470, PAD = 16, ROW = 66;
   /* 以 A4 直式滿版列印換算，約 3.55 像素等於 1pt：主星 20pt、宮名 18pt、輔星與宮干支 16pt、小星曜 14pt、亮度 11pt */
   var P_MAJ = 71, P_NAME = 64, P_MIN = 57, P_ADJ = 50, P_BRT = 39, P_CEN = 64;
-  var COL = {ink:'#111111', muted:'#555555', lu:'#1E7A46', quan:'#7A3FA0', ke:'#1F5FB0', ji:'#B8312F', ming:'#F4EBD2', bg:'#ffffff'};
+  var COL = {ink:'#111111', muted:'#555555', lu:'#1E7A46', quan:'#7A3FA0', ke:'#1F5FB0', ji:'#B8312F', ming:'#F4EBD2', bg:'#ffffff', sel:'#F6C9D0', selLine:'#B03A52', tri:'#C3E6D9', triLine:'#2E8B6E'};
   var HC = ['lu','quan','ke','ji'];
   var GRID = {5:[0,0],6:[0,1],7:[0,2],8:[0,3],9:[1,3],10:[2,3],11:[3,3],0:[3,2],1:[3,1],2:[3,0],3:[2,0],4:[1,0]};
   function font(ctx,fam,w,px){ ctx.font = w+' '+px+'px '+fam; }
@@ -517,13 +521,16 @@ var ZWShot = (function(){
     ctx.fillStyle = COL.bg; ctx.fillRect(0,0,W,H);
     for(b=0;b<12;b++){
       g = GRID[b]; x = M+g[1]*CW; y = RY[g[0]]; CH = RH[g[0]];
-      if(b===vm.cur.b){ ctx.fillStyle = COL.ming; ctx.fillRect(x,y,CW,CH); }
+      var isTri = vm.focus>=0 && [4,6,8].indexOf(ZW.mod(b-vm.focus,12))>=0;
+      var fill = b===vm.focus ? COL.sel : isTri ? COL.tri : b===vm.cur.b ? COL.ming : null;
+      if(fill){ ctx.fillStyle = fill; ctx.fillRect(x,y,CW,CH); }
+      if(isTri){ ctx.strokeStyle = COL.triLine; ctx.lineWidth = 6; ctx.strokeRect(x+5,y+5,CW-10,CH-10); }
       ctx.strokeStyle = COL.ink; ctx.lineWidth = 2; ctx.strokeRect(x,y,CW,CH);
       cellTop(ctx,vm,fm,b,x,y,true);
       cellFoot(ctx,vm,fm,b,x,y,CH);
       if(vm.flyAt[b]){ var fx = x+CW-PAD; vm.flyAt[b].slice().reverse().forEach(function(i){ fx -= 38; badge(ctx,fx,y+PAD,36,i,false,fm,true); fx -= 4; }); }
     }
-    if(vm.focus>=0){ g = GRID[vm.focus]; ctx.strokeStyle = COL.ink; ctx.lineWidth = 8; ctx.strokeRect(M+g[1]*CW+5,RY[g[0]]+5,CW-10,RH[g[0]]-10); }
+    if(vm.focus>=0){ g = GRID[vm.focus]; ctx.strokeStyle = COL.selLine; ctx.lineWidth = 10; ctx.strokeRect(M+g[1]*CW+6,RY[g[0]]+6,CW-12,RH[g[0]]-12); }
     ctx.strokeStyle = COL.ink; ctx.lineWidth = 5; ctx.strokeRect(M,M,4*CW,GH);
     /* 中宮 */
     var cx = M+2*CW, N = vm.N, t = vm.t;
@@ -573,7 +580,7 @@ var ZWShot = (function(){
       y += ROW;
     });
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; font(ctx,fm.sans,400,28); ctx.fillStyle = COL.muted;
-    var legend = '　實心方塊是生年四化' + (vm.layer!=='natal' ? '，空心是'+vm.curDef.label+'四化' : '') + (vm.focus>=0 ? '，宮格右上角是飛化' : '');
+    var legend = '　實心方塊是生年四化' + (vm.layer!=='natal' ? '，空心是'+vm.curDef.label+'四化' : '') + (vm.focus>=0 ? '，右上角是飛化；紅底是點選宮，綠底是三方四正' : '');
     ctx.fillText('起法：'+vm.ruleText+'　四化表：'+vm.tableText+legend,M,y+22);
     return H;
   }
@@ -675,7 +682,7 @@ var ZWShot = (function(){
     }
     var html = '';
     for(var b=0;b<12;b++){
-      var p = N.pal[b], g = GRID[b], cls = 'pal'+(b===cur.b?' ming':'')+(b===state.focus?' focus':'');
+      var p = N.pal[b], g = GRID[b], cls = 'pal'+(b===cur.b?' ming':'')+(b===state.focus?' focus':'')+(state.focus>=0&&[4,6,8].indexOf(ZW.mod(b-state.focus,12))>=0?' tri':'');
       var chips = '';
       ZW.LAYERS.forEach(function(l){ if(l.key!=='natal' && Ls[l.key] && Ls[l.key].b===b) chips += '<span class="chip'+(l.key===state.layer?' on':'')+'" title="'+l.label+'命宮">'+l.chip+'</span>'; });
       var n0 = ZW.palaceName(N.ming,b), nL = ZW.palaceName(cur.b,b);
@@ -712,7 +719,8 @@ var ZWShot = (function(){
         if(i===3){ var op = ZW.mod(at+6,12); txt += '，沖'+ZW.BR[op]+'宮'+ZW.palaceName(cur.b,op); }
         return '<li>'+txt+'</small></li>';
       }).join('');
-      $('flyout').innerHTML = '<p class="t">'+ZW.BR[state.focus]+'宮（'+curDef.label+ZW.palaceName(cur.b,state.focus)+'）宮干'+fp.heavenlyStem+' 飛化</p><ul>'+li+'</ul>';
+      $('flyout').innerHTML = '<p class="t">'+ZW.BR[state.focus]+'宮（'+curDef.label+ZW.palaceName(cur.b,state.focus)+'）宮干'+fp.heavenlyStem+' 飛化</p><ul>'+li+'</ul>'
+        + '<p style="margin-top:6px;font-size:12.5px;color:var(--muted)">三方四正：'+[6,4,8].map(function(k){ var q = ZW.mod(state.focus+k,12); return (k===6?'對宮':'三合')+ZW.BR[q]+'（'+curDef.label+ZW.palaceName(cur.b,q)+'）'; }).join('、')+'</p>';
       $('flyout').hidden = false;
     }else $('flyout').hidden = true;
 
