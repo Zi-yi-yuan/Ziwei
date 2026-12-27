@@ -246,6 +246,7 @@ table.sihua select{width:100%;background:var(--paper);border:1px solid var(--lin
         <li>各層四化都用該層盤面的天干：本命用生年干，大限與小限用所在宮位的本命宮干，流年、流月、流日、流時用當年、月、日、時的天干。</li>
         <li>下方列表中，每一層的四化落宮都以上一層（時間較長的那一層）的宮名標示，例如流月的四化標流年宮名。小限的四化標大限宮名。</li>
         <li>每一宮左下方列出大限的虛歲區間與小限的虛歲（列到 99 歲以內，最多八個）；目前所在的大限和今年的小限歲數用粗體。</li>
+        <li>命主依命宮所在的地支取星，身主依生年地支取星。</li>
         <li>來因宮取宮干與生年天干相同的那一宮，只在寅到亥十宮裡找，子、丑兩宮不算。</li>
         <li>小星曜與長生、博士、將前、歲前十二神都照函式庫的安星法，可在命盤下方開關。</li>
         <li>中宮的大字干支跟著選的那一層變：本命與大限顯示生辰四柱，小限與流年只顯示年柱，流月加月柱，流日加日柱，流時四柱全顯示；換日期或時辰會跟著更新。</li>
@@ -342,7 +343,7 @@ var ZW = (function(){
     var ly = a.rawDates.lunarDate, cd = a.rawDates.chineseDate;
     return {a:a, pal:pal, pos:pos, ming:ming, body:body, origin:origin,
             lunarYear:ly.lunarYear, yearStem:STEMS.indexOf(cd.yearly[0]), yearBranch:BR.indexOf(cd.yearly[1]),
-            lunarText:lunarText(ly.lunarYear,ly.lunarMonth,ly.lunarDay,ly.isLeap), ganzhiText:a.chineseDate, five:a.fiveElementsClass, time:a.time};
+            lunarText:lunarText(ly.lunarYear,ly.lunarMonth,ly.lunarDay,ly.isLeap), ganzhiText:a.chineseDate, five:a.fiveElementsClass, time:a.time, soul:a.soul, bodyStar:a.body};
   }
   var lunarCache = {};
   function toLunar(iz,y,m,d){
@@ -398,7 +399,7 @@ var ZW = (function(){
 var ZWShot = (function(){
   var W = 2000, M = 60, CW = 470, PAD = 16, ROW = 66;
   /* 以 A4 直式滿版列印換算，約 3.55 像素等於 1pt：主星 20pt、宮名 18pt、輔星與宮干支 16pt、小星曜 14pt、亮度 11pt */
-  var P_MAJ = 71, P_NAME = 64, P_MIN = 57, P_ADJ = 50, P_BRT = 39, P_CEN = 64, P_LIM = 36, P_AGE = 28, AGE_H = 36;
+  var P_MAJ = 71, P_NAME = 64, P_MIN = 57, P_ADJ = 50, P_BRT = 39, P_CEN = 64, L_CEN = 71, P_LIM = 36, P_AGE = 28, AGE_H = 36;
   var COL = {ink:'#111111', muted:'#555555', lu:'#1E7A46', quan:'#7A3FA0', ke:'#1F5FB0', ji:'#B8312F', ming:'#F4EBD2', bg:'#ffffff', sel:'#F6C9D0', selLine:'#B03A52', tri:'#C3E6D9', triLine:'#2E8B6E'};
   var HC = ['lu','quan','ke','ji'];
   var GRID = {5:[0,0],6:[0,1],7:[0,2],8:[0,3],9:[1,3],10:[2,3],11:[3,3],0:[3,2],1:[3,1],2:[3,0],3:[2,0],4:[1,0]};
@@ -512,11 +513,11 @@ var ZWShot = (function(){
     });
   }
   function centerLines(vm){
-    var N = vm.N, lines = [vm.birthText, N.lunarText+' '+N.time, N.ganzhiText, N.five+'　虛歲 '+vm.age];
+    var N = vm.N, lines = [vm.birthText, N.lunarText+' '+N.time, N.ganzhiText, N.five+'　虛歲 '+vm.age, '命主'+N.soul+'　身主'+N.bodyStar];
     if(N.origin>=0) lines.push('來因宮在'+ZW.BR[N.origin]+'（本命'+ZW.palaceName(N.ming,N.origin)+'）');
     return lines;
   }
-  function centerNeed(vm){ return centerLines(vm).length*80 + 24 + 76+118+124 + 24 + 240; }
+  function centerNeed(vm){ return (centerLines(vm).length+3)*L_CEN + 24 + 76+118+124 + 24; }
   var ROWS = [[5,6,7,8],[4,9],[3,10],[2,1,0,11]];
   function rowHeights(ctx,vm,fm){
     return ROWS.map(function(list,ri){
@@ -559,7 +560,7 @@ var ZWShot = (function(){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var lines = centerLines(vm);
     var cy = RY[1]+(RH[1]+RH[2]-centerNeed(vm))/2;
-    lines.forEach(function(s,i){ font(ctx,fm.sans,400,P_CEN); ctx.fillStyle = i===0?COL.ink:COL.muted; ctx.fillText(s,cx,cy+40); cy += 80; });
+    lines.forEach(function(s,i){ font(ctx,fm.sans,400,P_CEN); ctx.fillStyle = i===0?COL.ink:COL.muted; ctx.fillText(s,cx,cy+36); cy += L_CEN; });
     cy += 24;
     var pil = vm.pillars;
     pil.forEach(function(p,i){
@@ -569,10 +570,10 @@ var ZWShot = (function(){
     });
     cy += 76+118+124+24;
     font(ctx,fm.serif,500,P_CEN); ctx.fillStyle = COL.ink;
-    ctx.fillText(t.y+'/'+t.m+'/'+t.d+'　'+ZW.BR[t.h]+'時',cx,cy+40); cy += 80;
-    ctx.fillText(vm.lunarText,cx,cy+40); cy += 80;
+    ctx.fillText(t.y+'/'+t.m+'/'+t.d+'　'+ZW.BR[t.h]+'時',cx,cy+36); cy += L_CEN;
+    ctx.fillText(vm.lunarText,cx,cy+36); cy += L_CEN;
     font(ctx,fm.sans,400,P_CEN); ctx.fillStyle = COL.muted;
-    ctx.fillText('宮名依'+vm.curDef.label+'盤標示',cx,cy+40);
+    ctx.fillText('宮名依'+vm.curDef.label+'盤標示',cx,cy+36);
     /* 飛化與各層 */
     y = M+GH+34+ROW/2;
     if(vm.focus>=0){
@@ -726,7 +727,7 @@ var ZWShot = (function(){
     var pil = (state.layer==='natal'||state.layer==='decadal')
       ? [['年柱',bz[0]],['月柱',bz[1]],['日柱',bz[2]],['時柱',bz[3]]]
       : [['流年',Ls.yearly.gz],['流月',Ls.monthly.gz],['流日',Ls.daily.gz],['流時',Ls.hourly.gz]].slice(0,{age:1,yearly:1,monthly:2,daily:3,hourly:4}[state.layer]);
-    html += '<div class="center"><div class="who">'+N.lunarText+' '+N.time+'<br>'+N.ganzhiText+'　'+N.five+'　虛歲 '+C.age+(N.origin>=0?'<br>來因宮在'+ZW.BR[N.origin]+'（本命'+ZW.palaceName(N.ming,N.origin)+'）':'')+'</div>'
+    html += '<div class="center"><div class="who">'+N.lunarText+' '+N.time+'<br>'+N.ganzhiText+'　'+N.five+'　虛歲 '+C.age+'<br>命主'+N.soul+'　身主'+N.bodyStar+(N.origin>=0?'<br>來因宮在'+ZW.BR[N.origin]+'（本命'+ZW.palaceName(N.ming,N.origin)+'）':'')+'</div>'
          +  '<div class="pillars" style="grid-template-columns:repeat('+pil.length+',minmax(0,4.2em));justify-content:center">'+pil.map(function(x){return '<div><small>'+x[0]+'</small>'+x[1][0]+'<br>'+x[1][1]+'</div>';}).join('')+'</div>'
          +  '<div class="lun">'+C.lunar.text+'　'+ZW.BR[t.h]+'時</div></div>';
     $('chart').innerHTML = html;
