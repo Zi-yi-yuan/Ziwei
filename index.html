@@ -190,7 +190,7 @@ table.sihua select{width:100%;background:var(--paper);border:1px solid var(--lin
   <div class="seg" id="seg" role="group" aria-label="要看哪一層的宮位"></div>
   <div class="opts">
     <label class="chk"><input type="checkbox" id="rStars">顯示小星曜</label>
-    <label class="chk"><input type="checkbox" id="rGods">顯示長生、博士、將前、歲前</label>
+    <label class="chk"><input type="checkbox" id="rGods">顯示長生、博士、流年將前、流年歲前</label>
     <button class="btn" id="shotBtn" disabled>存成圖片</button>
   </div>
   <div class="shot" id="shotBox" hidden>
@@ -240,7 +240,7 @@ table.sihua select{width:100%;background:var(--paper);border:1px solid var(--lin
     <summary><h2>這張盤怎麼算的</h2><span></span></summary>
     <div class="inner note">
       <ul>
-        <li>本命盤的安星由開源函式庫 iztro 計算；流月、流日、流時的宮位與干支由本頁依「起法」的設定另外計算，不採用函式庫內建的流日流時。</li>
+        <li>本命盤的安星規則與廟旺表依《紫微斗數勸學齋》第二章；曆法換算、十四主星與大小限由開源函式庫 iztro 計算，已和書中的表核對。流月、流日、流時的宮位與干支由本頁依「起法」的設定另外計算。</li>
         <li>月干用五虎遁，時干用五鼠遁；流年以農曆正月初一換年，流月以農曆月份為準。</li>
         <li>子時是 23:00 到 01:00，日期在 23:00 換日。按「現在」時，晚上 11 點以後會自動跳到隔天的子時。</li>
         <li>各層四化都用該層盤面的天干：本命用生年干，大限與小限用所在宮位的本命宮干，流年、流月、流日、流時用當年、月、日、時的天干。</li>
@@ -248,7 +248,9 @@ table.sihua select{width:100%;background:var(--paper);border:1px solid var(--lin
         <li>每一宮左下方列出大限的虛歲區間與小限的虛歲（列到 99 歲以內，最多八個）；目前所在的大限和今年的小限歲數用粗體。</li>
         <li>命主依命宮所在的地支取星，身主依生年地支取星。</li>
         <li>來因宮取宮干與生年天干相同的那一宮，只在寅到亥十宮裡找，子、丑兩宮不算。</li>
-        <li>小星曜與長生、博士、將前、歲前十二神都照函式庫的安星法，可在命盤下方開關。</li>
+        <li>天馬分成兩顆：命馬依生年支，月馬依生月。截路、空亡各佔一宮，旬空佔兩宮。天廚書中沒有安法，採通行排法（甲丁巳、乙戊辛午、丙子、己申、庚寅、壬酉、癸亥）。</li>
+        <li>長生依五行局、博士依祿存，屬本命；將前、歲前是流年星，依你選的日期所屬的流年排。小星曜和十二神可在命盤下方開關。</li>
+        <li>23 時以後出生視為次日，農曆日期也一併換到次日。閏月出生，十五日以前算本月，十六日起算下月。</li>
         <li>中宮的大字干支跟著選的那一層變：本命與大限顯示生辰四柱，小限與流年只顯示年柱，流月加月柱，流日加日柱，流時四柱全顯示；換日期或時辰會跟著更新。</li>
         <li>點命盤上任一宮，會列出該宮本命宮干飛出的四化與化忌所沖的宮位；再點一次取消。點選的宮是紅底，它的三方四正（對宮與兩個三合宮）是綠底，存成圖片時也會一併標出。</li>
         <li>「存成圖片」會把目前的盤面、各層干支與四化落宮畫成一張白底的圖，比例接近 A4 直式，可以直接拿去列印。圖上的宮名、空心四化與飛化，都照按下當時選的那一層和那一宮。</li>
@@ -324,8 +326,59 @@ var ZW = (function(){
   function configure(iz){
     try{ if(iz.astro.config) iz.astro.config({yearDivide:'normal', horoscopeDivide:'normal'}); }catch(e){}
   }
+  /* ---- 安星規則：依《紫微斗數勸學齋》第二章 ---- */
+  /* 廟旺表，每顆星由子到亥；－ 表示該宮不會有這顆星 */
+  var BRIGHT = {'紫微':'平廟旺旺得旺廟廟旺旺得旺', '天機':'廟陷得旺利平廟陷得旺利平', '太陽':'陷不旺廟旺旺旺得得平不陷', '武曲':'旺廟得利廟平旺廟得利廟平', '天同':'旺不利平平廟陷不旺平平廟', '廉貞':'平利廟平利陷平利廟平利陷', '天府':'廟廟廟得廟得旺廟得旺廟得', '太陰':'廟廟旺陷陷陷不不利旺旺廟', '貪狼':'旺廟平利廟陷旺廟平利廟陷', '巨門':'旺不廟廟陷旺旺不廟廟陷旺', '天相':'廟廟廟陷得得廟得廟陷得得', '天梁':'廟旺廟廟廟陷廟旺陷得廟陷', '七殺':'旺廟廟旺廟平旺廟廟旺廟平', '破軍':'廟旺得陷旺平廟旺得陷旺平', '文昌':'得廟陷利得廟陷利得廟陷利', '文曲':'得廟平旺得廟陷旺得廟陷旺', '祿存':'廟－廟廟－廟廟－廟廟－廟', '擎羊':'陷廟－陷廟－陷廟－陷廟－', '陀羅':'－廟陷－廟陷－廟陷－廟陷', '火星':'陷得廟利陷得廟利陷得廟利', '鈴星':'陷得廟利陷得廟利陷得廟利'};
+  var CHANGSHENG = ['長生','沐浴','冠帶','臨官','帝旺','衰','病','死','墓','絕','胎','養'];
+  var BOSHI = ['博士','力士','青龍','小耗','將軍','奏書','飛廉','喜神','病符','大耗','伏兵','官府'];
+  var JIANGQIAN = ['將星','攀鞍','歲驛','息神','華蓋','劫煞','災煞','天煞','指背','咸池','月煞','亡神'];
+  var SUIQIAN = ['歲建','晦氣','喪門','貫索','官符','小耗','大耗','龍德','白虎','天德','弔客','病符'];
+  function at(str,i){ return BR.indexOf(str[i]); }
+  /* yS 生年干、yB 生年支、m 生月（正月為 0，閏月已折算）、d 生日、h 生時（子為 0） */
+  function applyBook(N,m,d,h,forward){
+    var yS = N.yearStem, yB = N.yearBranch, pal = N.pal, i;
+    var zuo = mod(4+m,12), you = mod(10-m,12), chang = mod(10-h,12), qu = mod(4+h,12);
+    var minor = {'天魁':at('未申酉亥丑子丑寅卯巳',yS), '天鉞':at('丑子亥酉未申未午巳卯',yS),
+                 '命馬':at('寅亥申巳',yB%4), '月馬':at('申巳寅亥',m%4)};
+    var jie = [8,6,4,2,0][yS%5], xun = mod(yB-yS-2,12);
+    var adj = [
+      ['天刑',9+m], ['天姚',1+m], ['解神',at('申戌子寅辰午',Math.floor(m/2))], ['天巫',at('巳申寅亥',m%4)],
+      ['天月',at('戌巳辰寅未卯亥未寅午戌寅',m)], ['陰煞',2-2*m], ['台輔',6+h], ['封誥',2+h],
+      ['三台',zuo+d-1], ['八座',you-d+1], ['恩光',chang+d-2], ['天貴',qu+d-2],
+      ['天官',at('未辰巳寅卯酉亥酉戌午',yS)], ['天福',at('酉申子亥卯寅午巳午巳',yS)], ['天廚',at('巳午子巳午申寅午酉亥',yS)],
+      ['紅鸞',3-yB], ['天喜',9-yB], ['孤辰',at('寅寅巳巳巳申申申亥亥亥寅',yB)], ['寡宿',at('戌戌丑丑丑辰辰辰未未未戌',yB)],
+      ['華蓋',at('辰丑戌未',yB%4)], ['咸池',at('酉午卯子',yB%4)], ['天空',yB+1], ['天哭',6-yB], ['天虛',6+yB],
+      ['龍池',4+yB], ['鳳閣',10-yB], ['蜚廉',at('申酉戌巳午未寅卯辰亥子丑',yB)], ['破碎',at('巳丑酉',yB%3)],
+      ['天才',N.ming+yB], ['天壽',N.body+yB], ['天殤',N.ming-7], ['天使',N.ming-5],
+      ['截路',jie+(yS<5?0:1)], ['空亡',jie+(yS<5?1:0)], ['旬空',xun], ['旬空',xun+1]
+    ];
+    var lu = N.pos['祿存'], cs = {'水':8,'土':8,'木':11,'金':5,'火':2}[N.five[0]], dir = forward ? 1 : -1;
+    for(i=0;i<12;i++){
+      var p = pal[i];
+      p.minorStars = p.minorStars.filter(function(s){ return ['天魁','天鉞','天馬'].indexOf(s.name)<0; });
+      p.adjectiveStars = [];
+      p.changsheng12 = CHANGSHENG[mod((i-cs)*dir,12)];
+      p.boshi12 = BOSHI[mod((i-lu)*dir,12)];
+    }
+    Object.keys(minor).forEach(function(k){ pal[minor[k]].minorStars.push({name:k}); });
+    adj.forEach(function(x){ pal[mod(x[1],12)].adjectiveStars.push({name:x[0]}); });
+    N.pos = {};
+    for(i=0;i<12;i++) pal[i].majorStars.concat(pal[i].minorStars).forEach(function(s){
+      s.brightness = BRIGHT[s.name] ? BRIGHT[s.name][i].replace('－','') : '';
+      N.pos[s.name] = i;
+    });
+    return N;
+  }
   function buildNatal(iz,b){
     configure(iz);
+    if(b.t===12){
+      /* 23 時起視為次日：換成次日子時，農曆日、月、年一起跟著換 */
+      var a0 = b.cal==='lunar' ? iz.astro.byLunar(b.y+'-'+b.m+'-'+b.d,0,b.g,!!b.leap,true,'zh-TW') : null;
+      var q = a0 ? a0.solarDate.split('-').map(Number) : [b.y,b.m,b.d], nd = new Date(q[0],q[1]-1,q[2]+1);
+      var N1 = buildNatal(iz,{cal:'solar', y:nd.getFullYear(), m:nd.getMonth()+1, d:nd.getDate(), t:0, g:b.g});
+      N1.time = '晚子時';
+      return N1;
+    }
     var ds = b.y+'-'+b.m+'-'+b.d;
     var a = b.cal==='lunar' ? iz.astro.byLunar(ds,b.t,b.g,!!b.leap,true,'zh-TW')
                             : iz.astro.bySolar(ds,b.t,b.g,true,'zh-TW');
@@ -341,9 +394,11 @@ var ZW = (function(){
     var ys0 = a.rawDates.chineseDate.yearly[0], origin = -1;
     for(var k=2;k<12;k++){ if(pal[k] && pal[k].heavenlyStem===ys0){ origin = k; break; } }
     var ly = a.rawDates.lunarDate, cd = a.rawDates.chineseDate;
-    return {a:a, pal:pal, pos:pos, ming:ming, body:body, origin:origin,
+    var yb0 = STEMS.indexOf(ys0);
+    return applyBook({a:a, pal:pal, pos:pos, ming:ming, body:body, origin:origin,
             lunarYear:ly.lunarYear, yearStem:STEMS.indexOf(cd.yearly[0]), yearBranch:BR.indexOf(cd.yearly[1]),
-            lunarText:lunarText(ly.lunarYear,ly.lunarMonth,ly.lunarDay,ly.isLeap), ganzhiText:a.chineseDate, five:a.fiveElementsClass, time:a.time, soul:a.soul, bodyStar:a.body};
+            lunarText:lunarText(ly.lunarYear,ly.lunarMonth,ly.lunarDay,ly.isLeap), ganzhiText:a.chineseDate, five:a.fiveElementsClass, time:a.time, soul:a.soul, bodyStar:a.body},
+            mod(ming+b.t-2,12), ly.lunarDay, b.t, (yb0%2===0)===(b.g==='男'));
   }
   var lunarCache = {};
   function toLunar(iz,y,m,d){
@@ -361,7 +416,9 @@ var ZW = (function(){
     var L = toLunar(iz,target.y,target.m,target.d);
     var yS = mod(L.y-4,10), yB = mod(L.y-4,12);
     var age = L.y - N.lunarYear + 1;
-    var out = {lunar:L, age:age, layers:{}};
+    var out = {lunar:L, age:age, layers:{}, jiang:[], sui:[]};
+    /* 將前、歲前是流年星，依流年支排 */
+    for(var f=0;f<12;f++){ out.jiang[f] = JIANGQIAN[mod(f-at('子酉午卯',yB%4),12)]; out.sui[f] = SUIQIAN[mod(f-yB,12)]; }
     out.layers.natal = {b:N.ming, stem:N.yearStem, gz:gz(N.yearStem,N.yearBranch), note:'生年干'};
     var dec=-1, sm=-1, i;
     for(i=0;i<12;i++){
@@ -459,7 +516,7 @@ var ZWShot = (function(){
       cy += px+11;
     }
     if(vm.r.stars) words(p.adjectiveStars.map(function(s){ return s.name; }),P_ADJ);
-    if(vm.r.gods) words([p.changsheng12,p.boshi12,p.jiangqian12,p.suiqian12].filter(Boolean),30);
+    if(vm.r.gods) words([p.changsheng12,p.boshi12,vm.jiang[b],vm.sui[b]],30);
     return cy-y;
   }
   function footPlan(ctx,vm,fm,b){
@@ -714,7 +771,7 @@ var ZWShot = (function(){
       html += p.majorStars.map(function(s){return '<div class="maj">'+starHtml(s)+'</div>';}).join('');
       if(p.minorStars.length) html += '<div class="min">'+p.minorStars.map(function(s){return '<span>'+starHtml(s)+'</span>';}).join('')+'</div>';
       if(r.stars && p.adjectiveStars.length) html += '<div class="adj">'+p.adjectiveStars.map(function(s){return s.name;}).join(' ')+'</div>';
-      if(r.gods) html += '<div class="adj">'+[p.changsheng12,p.boshi12,p.jiangqian12,p.suiqian12].filter(Boolean).join(' ')+'</div>';
+      if(r.gods) html += '<div class="adj">'+[p.changsheng12,p.boshi12,C.jiang[b],C.sui[b]].join(' ')+'</div>';
       html += '<div class="lim">'+(p.decadal?'<span class="dr'+(Ls.decadal&&Ls.decadal.b===b?' now':'')+'">大限 '+p.decadal.range.join('–')+'</span>':'')
            +  '小限 '+ZW.ageList(p).map(function(a){ return a===C.age?'<b>'+a+'</b>':a; }).join(' ')+'</div>';
       html += '<div class="foot"><div class="chips">'+chips+'</div><div class="nm">';
@@ -761,7 +818,7 @@ var ZWShot = (function(){
            + '<span>命宮在'+ZW.BR[x.b]+(x.note?'，'+x.note:'')+'</span></div><ul>'+hs+'</ul></button>';
     }).join('');
     VM = {N:N, t:{y:t.y,m:t.m,d:t.d,h:t.h}, r:{stars:r.stars,gods:r.gods}, Ls:Ls, layer:state.layer, cur:cur, curDef:curDef,
-          natalHua:natalHua, curHua:curHua, flyHua:flyHua, flyAt:flyAt, focus:state.focus, age:C.age, lunarText:C.lunar.text,
+          natalHua:natalHua, curHua:curHua, flyHua:flyHua, flyAt:flyAt, focus:state.focus, jiang:C.jiang, sui:C.sui, age:C.age, lunarText:C.lunar.text,
           table:JSON.parse(JSON.stringify(state.table)), birthText:$('birthSum').textContent, ruleText:$('ruleSum').textContent, tableText:$('shSum').textContent, pillars:pil};
   }
 
