@@ -80,6 +80,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:14px;padding:6px 0}
 .min{font-family:var(--serif);font-weight:500;font-size:11.5px;line-height:1.4;margin-top:2px}
 .min span{white-space:nowrap;margin-right:4px}
 .adj{font-size:9.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.adj.flow{color:var(--accent)}
 .hua{display:inline-block;min-width:13px;height:13px;line-height:13px;text-align:center;font-family:var(--sans);font-size:9.5px;font-weight:700;border-radius:2px;color:var(--cell);margin-left:2px;vertical-align:1px;padding:0 1px}
 .hua.o{background:transparent!important;border:1px solid currentColor;line-height:11px}
 .hua.lu{background:var(--lu)} .hua.quan{background:var(--quan)} .hua.ke{background:var(--ke)} .hua.ji{background:var(--ji)}
@@ -190,6 +191,7 @@ table.sihua select{width:100%;background:var(--paper);border:1px solid var(--lin
   <div class="seg" id="seg" role="group" aria-label="要看哪一層的宮位"></div>
   <div class="opts">
     <label class="chk"><input type="checkbox" id="rStars">顯示小星曜</label>
+    <label class="chk"><input type="checkbox" id="rFlow">顯示流年星</label>
     <label class="chk"><input type="checkbox" id="rGods">顯示長生、博士、流年將前、流年歲前</label>
     <button class="btn" id="shotBtn" disabled>存成圖片</button>
   </div>
@@ -249,6 +251,7 @@ table.sihua select{width:100%;background:var(--paper);border:1px solid var(--lin
         <li>命主依命宮所在的地支取星，身主依生年地支取星。</li>
         <li>來因宮取宮干與生年天干相同的那一宮，只在寅到亥十宮裡找，子、丑兩宮不算。</li>
         <li>天馬分成兩顆：命馬依生年支，月馬依生月。截路、空亡各佔一宮，旬空佔兩宮。天廚書中沒有安法，採通行排法（甲丁巳、乙戊辛午、丙子、己申、庚寅、壬酉、癸亥）。</li>
+        <li>流年星（盤上棕黃色的小字）依你選的日期所屬的流年排：流祿、流羊、流陀、流魁、流鉞、流昌依流年干，流馬、流鸞、流喜依流年支。可在命盤下方開關。</li>
         <li>長生依五行局、博士依祿存，屬本命；將前、歲前是流年星，依你選的日期所屬的流年排。小星曜和十二神可在命盤下方開關。</li>
         <li>23 時以後出生視為次日，農曆日期也一併換到次日。閏月出生，十五日以前算本月，十六日起算下月。</li>
         <li>中宮的大字干支跟著選的那一層變：本命與大限顯示生辰四柱，小限與流年只顯示年柱，流月加月柱，流日加日柱，流時四柱全顯示；換日期或時辰會跟著更新。</li>
@@ -419,6 +422,11 @@ var ZW = (function(){
     var out = {lunar:L, age:age, layers:{}, jiang:[], sui:[]};
     /* 將前、歲前是流年星，依流年支排 */
     for(var f=0;f<12;f++){ out.jiang[f] = JIANGQIAN[mod(f-at('子酉午卯',yB%4),12)]; out.sui[f] = SUIQIAN[mod(f-yB,12)]; }
+    /* 流年星：前六顆依流年干，後三顆依流年支（第三節三、四） */
+    out.flow = [[],[],[],[],[],[],[],[],[],[],[],[]];
+    [['流祿',at('寅卯巳午巳午申酉亥子',yS)], ['流羊',at('卯辰午未午未酉戌子丑',yS)], ['流陀',at('丑寅辰巳辰巳未申戌亥',yS)],
+     ['流魁',at('未申酉亥丑子丑寅卯巳',yS)], ['流鉞',at('丑子亥酉未申未午巳卯',yS)], ['流昌',at('巳午申酉申酉亥子寅卯',yS)],
+     ['流馬',at('寅亥申巳',yB%4)], ['流鸞',mod(3-yB,12)], ['流喜',mod(9-yB,12)]].forEach(function(x){ out.flow[x[1]].push(x[0]); });
     out.layers.natal = {b:N.ming, stem:N.yearStem, gz:gz(N.yearStem,N.yearBranch), note:'生年干'};
     var dec=-1, sm=-1, i;
     for(i=0;i<12;i++){
@@ -457,7 +465,7 @@ var ZWShot = (function(){
   var W = 2000, M = 60, CW = 470, PAD = 16, ROW = 66;
   /* 以 A4 直式滿版列印換算，約 3.55 像素等於 1pt：主星 20pt、宮名 18pt、輔星與宮干支 16pt、小星曜 14pt、亮度 11pt */
   var P_MAJ = 71, P_NAME = 64, P_MIN = 57, P_ADJ = 50, P_BRT = 39, P_CEN = 64, L_CEN = 71, P_LIM = 36, P_AGE = 28, AGE_H = 36;
-  var COL = {ink:'#111111', muted:'#555555', lu:'#1E7A46', quan:'#7A3FA0', ke:'#1F5FB0', ji:'#B8312F', ming:'#F4EBD2', bg:'#ffffff', sel:'#F6C9D0', selLine:'#B03A52', tri:'#C3E6D9', triLine:'#2E8B6E'};
+  var COL = {flow:'#8F5A00', ink:'#111111', muted:'#555555', lu:'#1E7A46', quan:'#7A3FA0', ke:'#1F5FB0', ji:'#B8312F', ming:'#F4EBD2', bg:'#ffffff', sel:'#F6C9D0', selLine:'#B03A52', tri:'#C3E6D9', triLine:'#2E8B6E'};
   var HC = ['lu','quan','ke','ji'];
   var GRID = {5:[0,0],6:[0,1],7:[0,2],8:[0,3],9:[1,3],10:[2,3],11:[3,3],0:[3,2],1:[3,1],2:[3,0],3:[2,0],4:[1,0]};
   function font(ctx,fam,w,px){ ctx.font = w+' '+px+'px '+fam; }
@@ -503,19 +511,20 @@ var ZWShot = (function(){
       });
       cy += P_MIN+13;
     }
-    function words(list,px){
+    function words(list,px,col){
       if(!list.length) return;
       cy += 4; cx = ix;
       list.forEach(function(n){
         font(ctx,fm.sans,400,px);
         var w = ctx.measureText(n).width;
         if(cx>ix && cx+w>ix+iw){ cx = ix; cy += px+11; }
-        if(draw){ ctx.fillStyle = COL.muted; ctx.fillText(n,cx,cy); }
+        if(draw){ ctx.fillStyle = col||COL.muted; ctx.fillText(n,cx,cy); }
         cx += w+14;
       });
       cy += px+11;
     }
     if(vm.r.stars) words(p.adjectiveStars.map(function(s){ return s.name; }),P_ADJ);
+    if(vm.r.flow) words(vm.flow[b],P_ADJ,COL.flow);
     if(vm.r.gods) words([p.changsheng12,p.boshi12,vm.jiang[b],vm.sui[b]],30);
     return cy-y;
   }
@@ -674,7 +683,7 @@ var ZWShot = (function(){
   var HOUR_RANGE = ['23–01','01–03','03–05','05–07','07–09','09–11','11–13','13–15','15–17','17–19','19–21','21–23'];
   var BIRTH_T = ['早子 00–01','丑 01–03','寅 03–05','卯 05–07','辰 07–09','巳 09–11','午 11–13','未 13–15','申 15–17','酉 17–19','戌 19–21','亥 21–23','晚子 23–24'];
   var GRID = {5:[1,1],6:[1,2],7:[1,3],8:[1,4],9:[2,4],10:[3,4],11:[4,4],0:[4,3],1:[4,2],2:[4,1],3:[3,1],4:[2,1]};
-  var state = {birth:null, rules:{month:'doujun',day:'branch',hour:'offset',leap:'same',stars:true,gods:false},
+  var state = {birth:null, rules:{month:'doujun',day:'branch',hour:'offset',leap:'same',stars:true,flow:true,gods:false},
                table:JSON.parse(JSON.stringify(ZW.SH_DEFAULT)), layer:'natal', focus:-1, target:null};
   var N = null, VM = null, lib = (typeof iztro!=='undefined') ? iztro : null;
 
@@ -771,6 +780,7 @@ var ZWShot = (function(){
       html += p.majorStars.map(function(s){return '<div class="maj">'+starHtml(s)+'</div>';}).join('');
       if(p.minorStars.length) html += '<div class="min">'+p.minorStars.map(function(s){return '<span>'+starHtml(s)+'</span>';}).join('')+'</div>';
       if(r.stars && p.adjectiveStars.length) html += '<div class="adj">'+p.adjectiveStars.map(function(s){return s.name;}).join(' ')+'</div>';
+      if(r.flow && C.flow[b].length) html += '<div class="adj flow">'+C.flow[b].join(' ')+'</div>';
       if(r.gods) html += '<div class="adj">'+[p.changsheng12,p.boshi12,C.jiang[b],C.sui[b]].join(' ')+'</div>';
       html += '<div class="lim">'+(p.decadal?'<span class="dr'+(Ls.decadal&&Ls.decadal.b===b?' now':'')+'">大限 '+p.decadal.range.join('–')+'</span>':'')
            +  '小限 '+ZW.ageList(p).map(function(a){ return a===C.age?'<b>'+a+'</b>':a; }).join(' ')+'</div>';
@@ -817,8 +827,8 @@ var ZWShot = (function(){
       return '<button class="lay" data-l="'+l.key+'" aria-pressed="'+(l.key===state.layer)+'"><div class="h"><b>'+l.label+'</b><span class="gz">'+x.gz+'</span>'
            + '<span>命宮在'+ZW.BR[x.b]+(x.note?'，'+x.note:'')+'</span></div><ul>'+hs+'</ul></button>';
     }).join('');
-    VM = {N:N, t:{y:t.y,m:t.m,d:t.d,h:t.h}, r:{stars:r.stars,gods:r.gods}, Ls:Ls, layer:state.layer, cur:cur, curDef:curDef,
-          natalHua:natalHua, curHua:curHua, flyHua:flyHua, flyAt:flyAt, focus:state.focus, jiang:C.jiang, sui:C.sui, age:C.age, lunarText:C.lunar.text,
+    VM = {N:N, t:{y:t.y,m:t.m,d:t.d,h:t.h}, r:{stars:r.stars,flow:r.flow,gods:r.gods}, Ls:Ls, layer:state.layer, cur:cur, curDef:curDef,
+          natalHua:natalHua, curHua:curHua, flyHua:flyHua, flyAt:flyAt, focus:state.focus, flow:C.flow, jiang:C.jiang, sui:C.sui, age:C.age, lunarText:C.lunar.text,
           table:JSON.parse(JSON.stringify(state.table)), birthText:$('birthSum').textContent, ruleText:$('ruleSum').textContent, tableText:$('shSum').textContent, pillars:pil};
   }
 
@@ -847,7 +857,7 @@ var ZWShot = (function(){
       var cv = document.createElement('canvas'); cv.width = ZWShot.W; cv.height = H;
       ZWShot.draw(cv.getContext('2d'), vm, fm);
       var over = Math.round((1 - 1.4142/(H/ZWShot.W))*100);
-      if(over>=1) warn = '這張圖比 A4 長，印在一張 A4 上字會縮小約 '+over+'%。關掉十二神或取消點選的宮可以縮短。';
+      if(over>=1) warn = '這張圖比 A4 長，印在一張 A4 上字會縮小約 '+over+'%。關掉流年星、十二神，或取消點選的宮可以縮短。';
       $('shotImg').src = cv.toDataURL('image/png'); $('shotImg').hidden = false;
       return new Promise(function(res){ cv.toBlob(res,'image/png'); });
     }).then(function(blob){
@@ -890,7 +900,7 @@ var ZWShot = (function(){
     state.target = nowTarget();
     fillBirthForm();
     ['month','day','hour','leap'].forEach(function(k){ $('r'+k[0].toUpperCase()+k.slice(1)).value = state.rules[k]; });
-    $('rStars').checked = !!state.rules.stars; $('rGods').checked = !!state.rules.gods;
+    $('rStars').checked = !!state.rules.stars; $('rFlow').checked = !!state.rules.flow; $('rGods').checked = !!state.rules.gods;
     renderTable();
     var err = makeNatal();
     if(err) $('bErr').textContent = err;
@@ -936,6 +946,7 @@ var ZWShot = (function(){
       $(x[0]).addEventListener('change',function(){ state.rules[x[1]] = this.value; save(); render(); });
     });
     $('rStars').addEventListener('change',function(){ state.rules.stars = this.checked; save(); render(); });
+    $('rFlow').addEventListener('change',function(){ state.rules.flow = this.checked; save(); render(); });
     $('rGods').addEventListener('change',function(){ state.rules.gods = this.checked; save(); render(); });
     $('shotBtn').addEventListener('click',shot);
     $('shotClose').addEventListener('click',function(){ $('shotBox').hidden = true; });
